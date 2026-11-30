@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#17271f"><title>This Quar's War – Pluck Tracker</title>
+<style>
+:root{--bg:#17271f;--panel:#f3ecd9;--ink:#24352b;--muted:#718071;--green:#668d61;--orange:#b96845;--gold:#e4c477;--line:#d8cfb9}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% 5%,#304b39,transparent 55%),var(--bg);color:#f7f0df;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+header{text-align:center;padding:22px 14px 12px}.eyebrow{font-size:.72rem;letter-spacing:.24em;font-weight:800;color:#b9c9ad}h1{margin:4px 0 3px;font-size:clamp(1.6rem,5vw,2.4rem);letter-spacing:.04em}header p{margin:0;color:#c5d0bf;font-size:.92rem}
+main{width:min(1120px,100%);margin:auto;padding:12px 14px 30px}.arena-card,.player{border:1px solid #ffffff20;box-shadow:0 12px 30px #0003}.arena-card{background:#263b2e;border-radius:22px;padding:15px;margin-bottom:14px}
+.section-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px}.section-head h2{margin:0;font-size:1rem}.hint{font-size:.78rem;color:#c4d1c0}
+#arena{height:clamp(210px,34vh,330px);position:relative;overflow:hidden;border-radius:16px;background:radial-gradient(ellipse at 20% 30%,#70885b55,transparent 35%),radial-gradient(ellipse at 75% 65%,#a5a36b33,transparent 30%),repeating-linear-gradient(25deg,#ffffff06 0 2px,transparent 2px 13px),linear-gradient(135deg,#455d3e,#304c36 55%,#3b5137);border:2px solid #91a47b;touch-action:pan-y}
+#arena:before{content:"";position:absolute;inset:0;opacity:.22;pointer-events:none;background-image:radial-gradient(#d7d4a0 1px,transparent 1.5px);background-size:27px 25px}
+.bug{position:absolute;width:43px;height:43px;border:0;border-radius:50%;background:transparent;display:grid;place-items:center;font-size:30px;cursor:grab;user-select:none;filter:drop-shadow(0 3px 2px #14201799);touch-action:none;z-index:2;transition:filter .15s,transform .15s}
+.bug:active{cursor:grabbing;transform:scale(1.18);z-index:20}.bug.dragging{z-index:100;filter:drop-shadow(0 8px 5px #0009)}.bug:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.players{display:grid;grid-template-columns:1fr 1fr;gap:14px}.player{background:var(--panel);color:var(--ink);border-radius:20px;padding:15px;min-width:0}.player.p1{border-top:5px solid var(--green)}.player.p2{border-top:5px solid var(--orange)}
+.player-head{display:flex;justify-content:space-between;align-items:center;gap:8px}.player h2{margin:0;font-size:1.02rem}.score{font-weight:900;font-size:2rem;line-height:1.2;font-variant-numeric:tabular-nums}.sub{font-size:.74rem;color:var(--muted);font-weight:700;letter-spacing:.08em}
+.inventory{margin-top:12px;min-height:102px;border:2px dashed var(--line);border-radius:14px;padding:9px;display:flex;align-content:flex-start;align-items:flex-start;flex-wrap:wrap;gap:3px;background:#fff9;transition:background .15s,border-color .15s}
+.inventory .bug{position:relative!important;left:auto!important;top:auto!important;width:34px;height:34px;font-size:25px;cursor:grab;animation:none!important}.inventory.drop-target{border-color:var(--green);background:#e5efdc}.inventory-label{font-size:.72rem;color:var(--muted);font-weight:700;margin:10px 0 0}
+.actions{display:flex;gap:8px;margin-top:12px}.spend{border:0;border-radius:12px;padding:10px 13px;background:var(--ink);color:white;font-weight:800;flex:1;cursor:pointer}.spend:disabled{opacity:.35;cursor:not-allowed}
+.bottom{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:14px;color:#c5d0bf;font-size:.78rem}.reset-all{background:transparent;color:#e5c4ad;border:1px solid #98745e;border-radius:10px;padding:8px 11px;cursor:pointer}
+#toast{position:fixed;left:50%;bottom:18px;transform:translate(-50%,20px);opacity:0;background:#f3ecd9;color:#24352b;padding:10px 16px;border-radius:99px;font-weight:750;box-shadow:0 5px 25px #0005;transition:.2s;pointer-events:none;z-index:200}#toast.show{opacity:1;transform:translate(-50%,0)}
+.total{text-align:center;font-weight:800;color:#f5edda;margin:12px 0 0}.total strong{color:var(--gold);font-size:1.2rem}
+@media(max-width:620px){main{padding:10px 10px 24px}.players{grid-template-columns:1fr}.player{padding:13px}.inventory{min-height:78px}.bottom{align-items:flex-start;flex-direction:column}}
+@media(prefers-reduced-motion:no-preference){#arena .bug{animation:drift 3.8s ease-in-out infinite alternate}@keyframes drift{from{margin-top:-3px}to{margin-top:4px}}}
+</style></head><body>
+<header><div class="eyebrow">THIS QUAR'S WAR</div><h1>🪲 PLUCK TRACKER</h1><p>Schnapp dir die Käfer – bevor sie davonkrabbeln.</p></header>
+<main>
+<section class="arena-card"><div class="section-head"><h2>🌿 Die Pluck-Wiese</h2><span class="hint">Käfer antippen und ziehen</span></div><div id="arena" aria-label="Spielfeld mit verfügbaren Pluck-Käfern"></div><div class="total">Insgesamt im Besitz: <strong id="total">0</strong> Pluck</div></section>
+<section class="players">
+<article class="player p1" data-player="1"><div class="player-head"><div><h2>SPIELER 1</h2><div class="sub">INVENTAR</div></div><div class="score" id="score1">0</div></div><div class="inventory" id="inventory1" aria-label="Inventar Spieler 1"></div><div class="inventory-label">Ziehe Käfer hierher, um sie einzusammeln.</div><div class="actions"><button class="spend" id="spend1">🍴 1 Pluck ausgeben</button></div></article>
+<article class="player p2" data-player="2"><div class="player-head"><div><h2>SPIELER 2</h2><div class="sub">INVENTAR</div></div><div class="score" id="score2">0</div></div><div class="inventory" id="inventory2" aria-label="Inventar Spieler 2"></div><div class="inventory-label">Ziehe Käfer hierher, um sie einzusammeln.</div><div class="actions"><button class="spend" id="spend2">🍴 1 Pluck ausgeben</button></div></article>
+</section><div class="bottom"><span>Spielstände werden automatisch auf diesem Gerät gespeichert.</span><button class="reset-all" id="reset">Partie zurücksetzen</button></div></main><div id="toast" role="status" aria-live="polite"></div>
+<script>
+(()=>{const STARTING_BUGS=12,KEY="this-quars-war-pluck-tracker-v1",arena=document.getElementById("arena"),toast=document.getElementById("toast");let state=load(),drag=null,timer;
+function load(){try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&Number.isInteger(s.p1)&&Number.isInteger(s.p2))return{p1:Math.max(0,s.p1),p2:Math.max(0,s.p2)}}catch(e){}return{p1:0,p2:0}}
+function save(){localStorage.setItem(KEY,JSON.stringify(state))}
+function notify(s){toast.textContent=s;toast.classList.add("show");clearTimeout(timer);timer=setTimeout(()=>toast.classList.remove("show"),1500)}
+function bug(inField,x,y){const b=document.createElement("button");b.className="bug";b.type="button";b.textContent="🪲";b.dataset.origin=inField?"field":"inventory";b.setAttribute("aria-label",inField?"Pluck-Käfer einsammeln":"Pluck-Käfer ausgeben");
+if(inField){b.style.left=x+"%";b.style.top=y+"%";b.addEventListener("pointerdown",start);b.addEventListener("click",()=>{if(!b.dataset.moved)collect(b,"1")})}
+else{b.addEventListener("pointerdown",start);b.addEventListener("click",()=>{if(!b.dataset.moved)spend(b.closest(".player").dataset.player)});b.title="Antippen oder auf Ausgeben ziehen"}return b}
+function initField(){arena.innerHTML="";for(let i=0;i<STARTING_BUGS;i++)arena.appendChild(bug(true,6+(i*37)%86,8+(i*53)%78))}
+function render(){for(const n of ["1","2"]){const k="p"+n,inv=document.getElementById("inventory"+n);document.getElementById("score"+n).textContent=state[k];document.getElementById("spend"+n).disabled=state[k]===0;inv.innerHTML="";for(let i=0;i<state[k];i++)inv.appendChild(bug(false))}document.getElementById("total").textContent=state.p1+state.p2;save()}
+function collect(b,p){if(!b.isConnected||b.dataset.origin!=="field")return;const r=b.getBoundingClientRect(),a=arena.getBoundingClientRect(),x=Math.max(2,Math.min(94,(r.left+r.width/2-a.left)/a.width*100)),y=Math.max(2,Math.min(88,(r.top+r.height/2-a.top)/a.height*100));b.remove();state["p"+p]++;arena.appendChild(bug(true,x,y));render();notify("Spieler "+p+": +1 Pluck")}
+function spend(p){const k="p"+p;if(state[k]<1)return;state[k]--;render();notify("Spieler "+p+": Pluck aufgegessen!")}
+function start(e){if(e.button!==undefined&&e.button!==0)return;e.preventDefault();const b=e.currentTarget,r=b.getBoundingClientRect();drag={b,id:e.pointerId,origin:b.dataset.origin,p:b.closest(".player")?.dataset.player||null,sx:e.clientX,sy:e.clientY,ox:e.clientX-r.left,oy:e.clientY-r.top,moved:false};b.setPointerCapture?.(e.pointerId);b.classList.add("dragging");b.style.position="fixed";b.style.left=r.left+"px";b.style.top=r.top+"px";b.style.margin="0";b.style.pointerEvents="none";document.addEventListener("pointermove",move);document.addEventListener("pointerup",end,{once:true});document.addEventListener("pointercancel",cancel,{once:true})}
+function move(e){if(!drag||e.pointerId!==drag.id)return;const d=drag;if(Math.hypot(e.clientX-d.sx,e.clientY-d.sy)>5)d.moved=true;d.b.style.left=e.clientX-d.ox+"px";d.b.style.top=e.clientY-d.oy+"px";document.querySelectorAll(".inventory").forEach(el=>{const r=el.getBoundingClientRect();el.classList.toggle("drop-target",e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom)})}
+function end(e){if(!drag||e.pointerId!==drag.id)return;const d=drag;document.removeEventListener("pointermove",move);document.querySelectorAll(".inventory").forEach(el=>el.classList.remove("drop-target"));const el=document.elementFromPoint(e.clientX,e.clientY),target=el?.closest(".inventory"),spendBtn=el?.closest(".spend");d.b.classList.remove("dragging");d.b.style.pointerEvents="";drag=null;if(!d.moved){d.b.removeAttribute("style");return}d.b.dataset.moved="1";
+if(d.origin==="field"&&target){collect(d.b,target.id.endsWith("1")?"1":"2")}
+else if(d.origin==="inventory"&&spendBtn&&spendBtn.id==="spend"+d.p){spend(d.p)}
+else{render()}}
+function cancel(){if(!drag)return;document.removeEventListener("pointermove",move);drag=null;render()}
+document.getElementById("spend1").onclick=()=>spend("1");document.getElementById("spend2").onclick=()=>spend("2");
+document.getElementById("reset").onclick=()=>{if(confirm("Wirklich beide Inventare leeren und die Partie zurücksetzen?")){state={p1:0,p2:0};initField();render();notify("Neue Partie gestartet.")}};
+initField();render()})();
+</script></body></html>
